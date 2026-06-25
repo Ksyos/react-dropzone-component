@@ -1,0 +1,27 @@
+# pnpm gets all non-auth configuration from this file (pnpm 11 only reads auth
+# and registry settings from .npmrc).
+
+# Use a flat, real node_modules tree (like npm / Yarn classic) instead of pnpm's
+# default symlinked isolated store. Required because transitive type-only deps
+# must resolve at the root of node_modules so TypeScript can emit portable .d.ts
+# declarations. With the isolated linker they live under .pnpm/ and tsc fails
+# with TS2742.
+nodeLinker: hoisted
+
+# Supply-chain protection: pnpm blocks ALL dependency build/lifecycle scripts by
+# default. Only the explicitly trusted packages below (allowBuilds: true) are
+# permitted to run their install/build scripts. Every "true" entry is a
+# well-known package that genuinely needs a native/binary build step. Review
+# every change. Everything set to false (or absent) stays blocked.
+allowBuilds:
+    core-js: false # postinstall only prints a funding/notice message, no build needed
+    es5-ext: false # postinstall only prints a "thank you" message, no build needed
+    uglifyjs-webpack-plugin: false # transitive webpack-3 dep; minification handled by bundled uglify, no build needed
+
+# Pin transitive deps to the versions the previous npm lockfile resolved, so the
+# legacy jest 22 toolchain keeps working. cheerio 1.2.0 pulls parse5-parser-stream
+# 7.1.2 which uses `node:`-prefixed imports that jest 22's resolver cannot handle.
+overrides:
+    cheerio: 1.0.0-rc.12 # last version compatible with the jest 22 / jsdom 11 test setup
+    react: 16.14.0 # peer dep >15.0.1 auto-resolves to React 19; pin to the React 16 the enzyme-adapter-react-16 test setup expects
+    react-dom: 16.14.0 # keep in lockstep with react; React 19 breaks jest 22 / jsdom 11 (queueMicrotask)

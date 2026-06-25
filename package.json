@@ -3,6 +3,7 @@
   "description": "A Dropzone Component for ReactJS",
   "version": "3.2.1",
   "license": "MIT",
+  "packageManager": "pnpm@11.7.0",
   "repository": {
     "type": "git",
     "url": "git@github.com:ksyos/react-dropzone-component"
@@ -44,7 +45,7 @@
   "scripts": {
     "build": "webpack -p",
     "test": "standard ./src && jest",
-    "prepare": "npm run build"
+    "prepare": "pnpm run build"
   },
   "jest": {
     "transform": {
